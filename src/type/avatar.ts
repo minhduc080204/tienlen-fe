@@ -13,4 +13,5 @@ export interface VerifyAvatarTxRequest {
   txHash: string;
   itemId: number;
   walletAddress: string;
+  signature: string;
 }

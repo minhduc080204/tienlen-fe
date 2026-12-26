@@ -74,13 +74,28 @@ export function useWeb3() {
   );
 
   /**
+   * Ký thông điệp chứng minh tài khoản đang đăng nhập sở hữu ví trả tiền.
+   * Nội dung phải giống hệt PaymentGuard.ownershipMessage ở backend.
+   * Ký TRƯỚC khi chuyển tiền để người dùng từ chối ký cũng không mất MATIC.
+   */
+  const signWalletOwnership = useCallback(async (userId: number, walletAddress: string): Promise<string> => {
+    if (!window.ethereum) throw new Error("Vui lòng cài đặt MetaMask!");
+
+    const provider = new BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner(walletAddress);
+    return signer.signMessage(
+      `Tien Len wallet verification\nAccount ID: ${userId}\nWallet: ${walletAddress.toLowerCase()}`,
+    );
+  }, []);
+
+  /**
    * Chuyển một lượng MATIC tới địa chỉ admin được cấu hình trong .env
    * (VITE_ADMIN_WALLET_ADRESS) thông qua MetaMask.
    *
    * @param amountMatic - Số lượng MATIC cần chuyển (ví dụ: "0.5")
    * @returns Transaction hash sau khi giao dịch được xác nhận
    */
-  const transferMatic = useCallback(async (amountMatic: string): Promise<string> => {
+  const transferMatic = useCallback(async (amountMatic: string, fromAddress: string): Promise<string> => {
     if (!window.ethereum) throw new Error("Vui lòng cài đặt MetaMask!");
 
     const receiverAddress = import.meta.env.VITE_ADMIN_WALLET_ADRESS as string;
@@ -100,7 +115,8 @@ export function useWeb3() {
       }
     }
 
-    const signer = await provider.getSigner();
+    // Phải gửi từ đúng ví đã ký xác nhận
+    const signer = await provider.getSigner(fromAddress);
     const amountInWei = parseEther(amountMatic);
 
     // Gọi ví để thực hiện lệnh chuyển tiền
@@ -122,5 +138,6 @@ export function useWeb3() {
     connectWallet,
     purchaseNFT,
     transferMatic,
+    signWalletOwnership,
   };
 }
