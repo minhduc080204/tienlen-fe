@@ -12,6 +12,7 @@ export interface DepositVerifyRequest {
   txHash: string;
   packageId: number;
   walletAddress: string;
+  signature: string;
 }
 
 // Admin types

@@ -17,7 +17,7 @@ import { ModalContainer } from "./ModalContainer";
 
 export default function NFTShopModal() {
   const close = useModalStore((s) => s.close);
-  const { account, connectWallet, transferMatic } = useWeb3();
+  const { account, connectWallet, transferMatic, signWalletOwnership } = useWeb3();
 
   // Tab State
   const [activeTab, setActiveTab] = useState<"nfts" | "avatars" | "deposit">("nfts");
@@ -91,14 +91,19 @@ export default function NFTShopModal() {
         currentAccount = address;
       }
 
-      gameToast.success("Vui lòng xác nhận trên MetaMask...");
-      const txHash = await transferMatic(pkg.priceMatic.toString());
+      const userId = useAuthStore.getState().user?.id;
+      if (!userId) throw new Error("Vui lòng đăng nhập lại");
+
+      gameToast.success("Vui lòng ký xác nhận ví, sau đó xác nhận thanh toán...");
+      const signature = await signWalletOwnership(userId, currentAccount!);
+      const txHash = await transferMatic(pkg.priceMatic.toString(), currentAccount!);
 
       gameToast.success("Đang xác thực giao dịch...");
       const result = await tokenApi.verifyDeposit({
         txHash,
         packageId: pkg.id,
         walletAddress: currentAccount!,
+        signature,
       });
 
       // Refresh user balance
@@ -133,14 +138,19 @@ export default function NFTShopModal() {
         currentAccount = address;
       }
 
-      gameToast.success("Vui lòng xác nhận trên MetaMask...");
-      const txHash = await transferMatic(item.priceMatic.toString());
+      const userId = useAuthStore.getState().user?.id;
+      if (!userId) throw new Error("Vui lòng đăng nhập lại");
+
+      gameToast.success("Vui lòng ký xác nhận ví, sau đó xác nhận thanh toán...");
+      const signature = await signWalletOwnership(userId, currentAccount!);
+      const txHash = await transferMatic(item.priceMatic.toString(), currentAccount!);
 
       gameToast.success("Đang xác thực giao dịch...");
       await nftApi.verifyTransaction({
         txHash,
         itemId: item.id,
-        walletAddress: currentAccount!
+        walletAddress: currentAccount!,
+        signature,
       });
 
       // Refresh balance after purchase
@@ -194,14 +204,19 @@ export default function NFTShopModal() {
         currentAccount = address;
       }
 
-      gameToast.success("Vui lòng xác nhận trên MetaMask...");
-      const txHash = await transferMatic(sampleItem.priceMatic.toString());
+      const userId = useAuthStore.getState().user?.id;
+      if (!userId) throw new Error("Vui lòng đăng nhập lại");
+
+      gameToast.success("Vui lòng ký xác nhận ví, sau đó xác nhận thanh toán...");
+      const signature = await signWalletOwnership(userId, currentAccount!);
+      const txHash = await transferMatic(sampleItem.priceMatic.toString(), currentAccount!);
 
       gameToast.success("Đang xác thực giao dịch...");
       await avatarApi.verifyTransfer({
         txHash,
         itemId: sampleItem.id,
-        walletAddress: currentAccount!
+        walletAddress: currentAccount!,
+        signature,
       });
 
       // Refresh balance after purchase

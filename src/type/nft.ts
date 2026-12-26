@@ -17,6 +17,7 @@ export type VerifyTxRequest = {
   txHash: string;
   itemId: number;
   walletAddress: string;
+  signature: string;
 }
 
 export const R2_BASE_URL = import.meta.env.VITE_R2_URL;
