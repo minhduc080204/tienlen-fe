@@ -1,106 +1,80 @@
-# Tien Len FE (React + TypeScript + Vite)
+# Tiến Lên Miền Núi: Frontend
 
-Frontend client for a **Tien Len** card game platform, built with React, TypeScript, and Tailwind CSS.  
-This app supports authentication, room-based online gameplay via WebSocket, bot modes, and PWA installation.
+Installable web game for **Tiến Lên**, the popular Vietnamese card game. Play online with friends, challenge bots, and customise your cards and avatar.
+
+**Play now:** https://tienlenmiennui.vercel.app  
+**Related repositories:** [Backend](https://github.com/minhduc080204/tienlen-be) · [AI model](https://github.com/minhduc080204/tienlen-ai)
 
 ## Features
 
-- JWT-based authentication (including Google OAuth login)
-- Online multiplayer room flow (create/join/quick-join)
-- Real-time gameplay updates via WebSocket
-- Bot gameplay modes (online bot API mode and offline local bot mode)
-- In-game chat, sound effects, and responsive game UI
-- PWA support (installable web app)
+**Gameplay**
+- Online rooms for 2 to 4 players: create, join or quick join, with live updates over WebSocket and in-room chat
+- Bot matches against the server (Easy, Medium, and Hard powered by a reinforcement learning model)
+- Offline bot mode that runs the rules and the bot in the browser
+- Animated cards, sound effects and background music
 
-## Tech Stack
+**Account and shop**
+- Sign up, sign in, or continue with Google
+- Profile with match history, transaction history, owned items and avatar
+- Card skin and avatar shop
+- Token top-up with MetaMask on the Polygon Amoy testnet
 
-- **Framework:** React 19 + Vite 7
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Routing:** React Router
-- **State management:** Zustand
-- **HTTP client:** Axios
-- **Animation:** Framer Motion
-- **Audio:** Howler.js
-- **PWA:** vite-plugin-pwa
+**Admin panel**
+- Dashboard and management screens for users, matches, transactions, card skins, avatars and token packages
 
-## Prerequisites
+**Experience**
+- Progressive Web App: installable, full screen, auto-updating
+- Designed for landscape, with a prompt to rotate the device
+- Route-level lazy loading and split vendor bundles
 
-- Node.js 18+ (recommended: latest LTS)
-- npm 9+
-- A running backend API/WebSocket server compatible with this frontend
+## Tech stack
 
-## Getting Started
+React 19 · TypeScript 5.9 · Vite 7 · Tailwind CSS 4 · Zustand · React Router 7 · Axios · Framer Motion · Howler.js · ethers.js 6 · Google OAuth · vite-plugin-pwa · deployed on Vercel
 
-```bash
-npm install
-npm run dev
-```
+## Getting started
 
-Default local app URL: `http://localhost:5173`
+### Requirements
 
-## Environment Variables
+- Node.js 20.19+ or 22.12+
+- The [backend](https://github.com/minhduc080204/tienlen-be) running, except for offline bot mode
+
+### Configure
 
 Create a `.env` file in the project root:
 
 ```env
-VITE_WS_BASE_URL=ws://localhost:8080
 VITE_BASE_URL=http://localhost:8080
+VITE_WS_BASE_URL=ws://localhost:8080
 VITE_BASE_AVATAR_URL=https://i.pravatar.cc/100
-VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id
+VITE_R2_URL=<public-asset-url>
+VITE_GOOGLE_CLIENT_ID=<google-oauth-client-id>
+VITE_CONTRACT_ADDRESS=<nft-contract-address>
+VITE_ADMIN_WALLET_ADRESS=<receiving-wallet>
 ```
 
-| Variable | Description |
-| --- | --- |
-| `VITE_WS_BASE_URL` | Base WebSocket server URL |
-| `VITE_BASE_URL` | Base backend URL used for REST API and some media |
-| `VITE_BASE_AVATAR_URL` | Fallback avatar URL if user avatar is missing |
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID for sign-in |
+`VITE_ADMIN_WALLET_ADRESS` is spelled this way in the code. Values prefixed with `VITE_` are bundled into the client, so never put secrets here.
 
-## Available Scripts
+### Run
 
 ```bash
-npm run dev      # Start development server
-npm run build    # Type-check and create production build
-npm run preview  # Preview production build locally
-npm run lint     # Run ESLint
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # type check and production build into dist/
+npm run preview   # serve the production build
+npm run lint
 ```
 
-## Project Structure
+## Project structure
 
 ```text
 src/
-  api/            # API clients and endpoint declarations
-  components/     # Shared UI/game components and modals
-  page/           # Route-level pages (login, home, gameplay...)
-  routes/         # Route constants and route guards
-  stores/         # Zustand stores (auth, socket, room, chat, sound...)
-  type/           # Shared TypeScript types
-  utils/          # Game utilities and bot helper logic
+├── api/          # Axios client and endpoint modules
+├── components/   # Gameplay, modals, profile, admin and shared UI
+├── page/         # Login, register, home and game screens
+├── pages/Admin/  # Admin screens
+├── stores/       # Zustand stores: auth, room, socket, chat, sound, settings
+├── hooks/        # Web3 wallet, settings sync, admin context
+├── utils/        # Card helpers and offline bot logic
+├── routes/       # Route constants and guards
+└── type/         # Shared TypeScript types
 ```
-
-## Build for Production
-
-```bash
-npm run build
-```
-
-Output is generated in `dist/`.
-
-## Deployment Notes
-
-- This project includes a `vercel.json` rewrite setup for SPA routing.
-- Make sure environment variables are configured in your deployment platform.
-- Ensure the backend/API and WebSocket endpoints are publicly reachable.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Open a pull request
-
-## License
-
-No license file is currently included.  
-For a public repository, add a `LICENSE` file (for example, MIT) before broad reuse.
